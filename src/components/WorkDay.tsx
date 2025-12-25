@@ -6,9 +6,12 @@ import {
   calculateWorkTime,
   resetWorkDay,
   updateWorkDayStartTime,
+  getCurrentSession,
+  endBreakSession,
 } from "../lib/db";
 import { isTauriAvailable } from "../lib/tauri-check";
 import type { WorkDaySession } from "../types/break";
+import Alert from "./Alert";
 
 function formatTime(seconds: number): string {
   const hours = Math.floor(seconds / 3600);
@@ -28,6 +31,14 @@ export default function WorkDay() {
   const [workTimeSeconds, setWorkTimeSeconds] = useState<number>(0);
   const [isEditingStartTime, setIsEditingStartTime] = useState(false);
   const [editStartTime, setEditStartTime] = useState("");
+  
+  // Alert states
+  const [resetWorkDayAlert, setResetWorkDayAlert] = useState(false);
+  const [stopWorkDayAlert, setStopWorkDayAlert] = useState(false);
+  const [errorAlert, setErrorAlert] = useState<{
+    open: boolean;
+    message: string;
+  }>({ open: false, message: '' });
 
   useEffect(() => {
     loadWorkDay();
@@ -103,17 +114,50 @@ export default function WorkDay() {
   }
 
   async function handleResetWorkDay() {
-    if (!confirm("Are you sure you want to reset/end the current work day? This cannot be undone.")) {
-      return;
-    }
-    
+    setResetWorkDayAlert(true);
+  }
+
+  async function confirmResetWorkDay() {
     try {
       await resetWorkDay();
       await loadWorkDay();
+      setResetWorkDayAlert(false);
     } catch (error) {
       console.error("Error resetting work day:", error);
-      alert("Failed to reset work day. Please try again.");
+      setResetWorkDayAlert(false);
+      setErrorAlert({ open: true, message: "Failed to reset work day. Please try again." });
     }
+  }
+
+  function cancelResetWorkDay() {
+    setResetWorkDayAlert(false);
+  }
+
+  async function handleStopWorkDay() {
+    setStopWorkDayAlert(true);
+  }
+
+  async function confirmStopWorkDay() {
+    try {
+      // First, stop any running break session
+      const currentSession = await getCurrentSession();
+      if (currentSession) {
+        await endBreakSession(currentSession.id);
+      }
+      
+      // Then end the work day
+      await resetWorkDay();
+      await loadWorkDay();
+      setStopWorkDayAlert(false);
+    } catch (error) {
+      console.error("Error stopping work day:", error);
+      setStopWorkDayAlert(false);
+      setErrorAlert({ open: true, message: "Failed to stop work day. Please try again." });
+    }
+  }
+
+  function cancelStopWorkDay() {
+    setStopWorkDayAlert(false);
   }
 
   function startEditStartTime() {
@@ -141,7 +185,7 @@ export default function WorkDay() {
       await loadWorkDay();
     } catch (error) {
       console.error("Error updating work day start time:", error);
-      alert("Failed to update work day start time. Please try again.");
+      setErrorAlert({ open: true, message: "Failed to update work day start time. Please try again." });
     }
   }
 
@@ -163,6 +207,41 @@ export default function WorkDay() {
       className="flex flex-col items-center justify-center min-h-screen p-6"
       style={{ backgroundColor: "var(--bg-dark)" }}
     >
+      {/* Reset Work Day Alert */}
+      <Alert
+        isOpen={resetWorkDayAlert}
+        onClose={cancelResetWorkDay}
+        onConfirm={confirmResetWorkDay}
+        title="Reset Work Day"
+        message="Are you sure you want to reset/end the current work day? This cannot be undone."
+        confirmText="Reset"
+        cancelText="Cancel"
+        variant="danger"
+      />
+      
+      {/* Stop Work Day Alert */}
+      <Alert
+        isOpen={stopWorkDayAlert}
+        onClose={cancelStopWorkDay}
+        onConfirm={confirmStopWorkDay}
+        title="Stop Work Day"
+        message="Are you sure you want to stop the work day? This will end the work day and stop any running break timer."
+        confirmText="Stop"
+        cancelText="Cancel"
+        variant="warning"
+      />
+      
+      {/* Error Alert */}
+      <Alert
+        isOpen={errorAlert.open}
+        onClose={() => setErrorAlert({ open: false, message: '' })}
+        onConfirm={() => setErrorAlert({ open: false, message: '' })}
+        title="Error"
+        message={errorAlert.message}
+        confirmText="OK"
+        variant="danger"
+      />
+      
       <div className="w-full max-w-md">
         {/* Tauri Warning Banner */}
         {!tauriAvailable && (
@@ -362,12 +441,34 @@ export default function WorkDay() {
               </div>
 
               <p
-                className="text-sm mt-4"
+                className="text-sm mt-4 mb-6"
                 style={{ color: "var(--text-tertiary)" }}
               >
                 Your work day is active. Check the Timer tab to see your
                 progress.
               </p>
+
+              {/* Stop Work Day Button */}
+              <button
+                onClick={handleStopWorkDay}
+                className="w-full py-4 px-6 rounded-2xl text-lg font-bold text-white transform transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2"
+                style={{
+                  background: "linear-gradient(to bottom, oklch(0.7 0.2 25), oklch(0.55 0.2 25))",
+                  boxShadow: "var(--shadow-m)",
+                  borderTop: "1px solid rgba(255, 255, 255, 0.2)",
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background =
+                    "linear-gradient(to bottom, oklch(0.75 0.2 25), oklch(0.6 0.2 25))";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background =
+                    "linear-gradient(to bottom, oklch(0.7 0.2 25), oklch(0.55 0.2 25))";
+                }}
+              >
+                <span className="text-2xl">⏹</span>
+                <span>Stop Work Day</span>
+              </button>
             </div>
           ) : (
             <div className="text-center">

@@ -13,6 +13,7 @@ import {
 } from "../lib/db";
 import { isTauriAvailable } from "../lib/tauri-check";
 import type { WorkDaySession } from "../types/break";
+import Alert from "./Alert";
 
 function formatTime(seconds: number): string {
   const hours = Math.floor(seconds / 3600);
@@ -35,6 +36,11 @@ export default function Timer() {
   const [workTimeSeconds, setWorkTimeSeconds] = useState(0);
   const [isEditingWorkDayStart, setIsEditingWorkDayStart] = useState(false);
   const [editWorkDayStartTime, setEditWorkDayStartTime] = useState("");
+  const [resetAlert, setResetAlert] = useState(false);
+  const [errorAlert, setErrorAlert] = useState<{
+    open: boolean;
+    message: string;
+  }>({ open: false, message: "" });
   const intervalRef = useRef<number | null>(null);
   const workTimeIntervalRef = useRef<number | null>(null);
   const workDaySessionRef = useRef<WorkDaySession | null>(null);
@@ -251,14 +257,10 @@ export default function Timer() {
   }
 
   async function handleReset() {
-    if (
-      !confirm(
-        "Are you sure you want to reset today's break data? This will delete all break sessions for today."
-      )
-    ) {
-      return;
-    }
+    setResetAlert(true);
+  }
 
+  async function confirmReset() {
     try {
       // End current session if running
       if (isRunning && currentSessionId) {
@@ -277,9 +279,19 @@ export default function Timer() {
 
       // Reload work day to update work time
       await loadWorkDay();
+      setResetAlert(false);
     } catch (error) {
       console.error("Error resetting:", error);
+      setResetAlert(false);
+      setErrorAlert({
+        open: true,
+        message: "Failed to reset today's data. Please try again.",
+      });
     }
+  }
+
+  function cancelReset() {
+    setResetAlert(false);
   }
 
   function startEditWorkDayStart() {
@@ -309,7 +321,10 @@ export default function Timer() {
       await loadWorkDay();
     } catch (error) {
       console.error("Error updating work day start time:", error);
-      alert("Failed to update work day start time. Please try again.");
+      setErrorAlert({
+        open: true,
+        message: "Failed to update work day start time. Please try again.",
+      });
     }
   }
 
@@ -324,6 +339,29 @@ export default function Timer() {
       className="max-w-md mx-auto w-full flex-grow flex flex-col relative h-full"
       style={{ backgroundColor: "var(--bg-dark)" }}
     >
+      {/* Reset Alert */}
+      <Alert
+        isOpen={resetAlert}
+        onClose={cancelReset}
+        onConfirm={confirmReset}
+        title="Reset Today's Data"
+        message="Are you sure you want to reset today's break data? This will delete all break sessions for today."
+        confirmText="Reset"
+        cancelText="Cancel"
+        variant="danger"
+      />
+
+      {/* Error Alert */}
+      <Alert
+        isOpen={errorAlert.open}
+        onClose={() => setErrorAlert({ open: false, message: "" })}
+        onConfirm={() => setErrorAlert({ open: false, message: "" })}
+        title="Error"
+        message={errorAlert.message}
+        confirmText="OK"
+        variant="danger"
+      />
+
       {/* Tauri Warning Banner */}
       {!tauriAvailable && (
         <div
@@ -494,12 +532,34 @@ export default function Timer() {
           }}
         >
           <div className="flex flex-col items-center w-full mt-2">
-            <h3
-              className="text-xs uppercase tracking-widest font-bold mb-3"
-              style={{ color: "var(--text-secondary)" }}
+            <div
+              className="px-4 py-2 rounded-full flex items-center gap-2 mb-3"
+              style={{
+                backgroundColor: "rgba(0, 0, 0, 0.3)",
+                border: "1px solid rgba(255, 255, 255, 0.05)",
+              }}
             >
-              Current Break
-            </h3>
+              <div
+                className="w-2 h-2 rounded-full"
+                style={{
+                  backgroundColor: isRunning
+                    ? "var(--accent-success)"
+                    : "var(--text-tertiary)",
+                  boxShadow: isRunning
+                    ? "0 0 4px var(--accent-success)"
+                    : "none",
+                  animation: isRunning
+                    ? "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite"
+                    : "none",
+                }}
+              ></div>
+              <span
+                className="text-xs uppercase tracking-widest font-bold"
+                style={{ color: "var(--text-secondary)" }}
+              >
+                {isRunning ? "On break" : "Not on break"}
+              </span>
+            </div>
             <div
               className="font-bold font-mono tracking-tighter tabular-nums text-center"
               style={{
@@ -569,37 +629,6 @@ export default function Timer() {
             >
               Reset Today
             </button>
-          </div>
-        </div>
-
-        {/* Footer Status */}
-        <div className="mt-auto mb-6">
-          <div
-            className="px-6 py-2 rounded-full flex items-center gap-3"
-            style={{
-              backgroundColor: "rgba(0, 0, 0, 0.4)",
-              border: "1px solid rgba(255, 255, 255, 0.05)",
-              boxShadow: "var(--shadow-inset)",
-            }}
-          >
-            <div
-              className="w-2.5 h-2.5 rounded-full"
-              style={{
-                backgroundColor: isRunning
-                  ? "var(--accent-success)"
-                  : "var(--text-tertiary)",
-                boxShadow: isRunning ? "0 0 4px var(--accent-success)" : "none",
-                animation: isRunning
-                  ? "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite"
-                  : "none",
-              }}
-            ></div>
-            <span
-              className="text-sm font-medium"
-              style={{ color: "var(--text-secondary)" }}
-            >
-              {isRunning ? "On break" : "Not on break"}
-            </span>
           </div>
         </div>
       </main>

@@ -11,15 +11,15 @@ A desktop application for tracking work breaks and calculating work time. Built 
 
 ## Screenshots
 
-![Timer View](screenshots/Screenshot_20251225_113716_pause_counter.jpg)
+<img src="screenshots/Screenshot_20251225_113716_pause_counter.jpg" alt="Timer View" width="400" height="784">
 
-![Work Day View](screenshots/Screenshot_20251225_113723_pause_counter.jpg)
+<img src="screenshots/Screenshot_20251225_113723_pause_counter.jpg" alt="Work Day View" width="400" height="784">
 
-![History View](screenshots/Screenshot_20251225_113728_pause_counter.jpg)
+<img src="screenshots/Screenshot_20251225_113728_pause_counter.jpg" alt="History View" width="400" height="784">
 
-![Break Session Tracking](screenshots/Screenshot_20251225_124525_pause_counter.jpg)
+<img src="screenshots/Screenshot_20251225_124525_pause_counter.jpg" alt="Break Session Tracking" width="400" height="784">
 
-![Daily Statistics](screenshots/Screenshot_20251225_130218_pause_counter.jpg)
+<img src="screenshots/Screenshot_20251225_130218_pause_counter.jpg" alt="Daily Statistics" width="400" height="784">
 
 ## Prerequisites
 
