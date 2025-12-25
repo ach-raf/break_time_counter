@@ -129,14 +129,18 @@ jobs:
             echo "keyAlias=$ANDROID_KEY_ALIAS" >> src-tauri/gen/android/key.properties
             echo "storeFile=upload-keystore.jks" >> src-tauri/gen/android/key.properties
           else
-            echo "Creating debug keystore (secrets not found)"
-            keytool -genkey -v \
-              -keystore src-tauri/gen/android/app/upload-keystore.jks \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -alias upload \
-              -storepass android \
-              -keypass android \
-              -dname "CN=Pause Counter, OU=Development, O=MyCompany, L=City, S=State, C=US"
+            if [ -f "src-tauri/gen/android/app/upload-keystore.jks" ]; then
+              echo "Using existing debug keystore"
+            else
+              echo "Creating debug keystore (secrets not found)"
+              keytool -genkey -v \
+                -keystore src-tauri/gen/android/app/upload-keystore.jks \
+                -keyalg RSA -keysize 2048 -validity 10000 \
+                -alias upload \
+                -storepass android \
+                -keypass android \
+                -dname "CN=Pause Counter, OU=Development, O=MyCompany, L=City, S=State, C=US"
+            fi
             echo "storePassword=android" > src-tauri/gen/android/key.properties
             echo "keyPassword=android" >> src-tauri/gen/android/key.properties
             echo "keyAlias=upload" >> src-tauri/gen/android/key.properties
