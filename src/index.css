@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+/* --- Dark Theme Color Tokens --- */
+:root {
+  /* Background layers - darkest to lightest */
+  --bg-dark: oklch(0.1 0 264);   /* Darkest - Page Background */
+  --bg: oklch(0.2 0 264);       /* Middle - Card Backgrounds */
+  --bg-light: oklch(0.3 0 264); /* Lightest - Interactive Elements */
+  
+  /* Text colors */
+  --text-primary: oklch(0.95 0 0);
+  --text-secondary: oklch(0.7 0 0);
+  --text-tertiary: oklch(0.5 0 0);
+  
+  /* Accent colors */
+  --accent-primary: oklch(0.65 0.2 264);
+  --accent-success: oklch(0.65 0.2 150);
+  --accent-danger: oklch(0.65 0.2 25);
+  --accent-warning: oklch(0.7 0.2 80);
+  
+  /* Shadow tokens for depth */
+  --shadow-s:
+    inset 0 1px 2px rgba(255, 255, 255, 0.1),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 2px 4px rgba(0, 0, 0, 0.2);
+  
+  --shadow-m:
+    inset 0 1px 2px rgba(255, 255, 255, 0.15),
+    0 2px 4px rgba(0, 0, 0, 0.3),
+    0 4px 8px rgba(0, 0, 0, 0.2);
+  
+  --shadow-l:
+    inset 0 1px 2px rgba(255, 255, 255, 0.2),
+    0 4px 6px rgba(0, 0, 0, 0.3),
+    0 6px 10px rgba(0, 0, 0, 0.2);
+  
+  /* Inset shadow for depressed elements */
+  --shadow-inset:
+    inset 0 2px 4px rgba(0, 0, 0, 0.4),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.1);
+}
+
+/* Base styles */
+html, body {
+  overflow-x: hidden;
+  width: 100%;
+  position: relative;
+}
+
+body {
+  background-color: var(--bg-dark);
+  color: var(--text-primary);
+  font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Prevent rubber-banding on mobile */
+  overscroll-behavior-y: none;
+}
+
+/* Pulse animation for status indicator */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
